@@ -1,0 +1,26 @@
+library(shiny)
+library(jsonlite)
+
+# The "First Shiny" on Base UI
+ui <- fluidPage(
+    titlePanel("Base Network Monitor"),
+    mainPanel(
+        h3("Latest Base Block"),
+        textOutput("blockNumber"),
+        tags$hr(),
+        p("Powered by Base RPC & R-Shiny")
+    )
+)
+
+server <- function(input, output) {
+    # Fetching real-time data from the Base RPC
+    output$blockNumber <- renderText({
+        invalidateLater(5000) # Update every 5 seconds
+        rpc_url <- "https://mainnet.base.org"
+        post_data <- '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}'
+        res <- fromJSON(system(paste0("curl -X POST -H 'Content-Type: application/json' --data '", post_data, "' ", rpc_url), intern=TRUE))
+        strtoi(res$result, 16L) # Convert Hex to Integer
+    })
+}
+
+shinyApp(ui = ui, server = server)
